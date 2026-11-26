@@ -124,21 +124,21 @@
             </div>
         </div>
 
-        <!-- BOX DISKON TIKTOK (MUNCUL OTOMATIS DI MENU KASBON) -->
-        <div id="box-diskon-tiktok" class="bg-slate-900 border border-amber-500/30 p-4 rounded-2xl space-y-3 hidden">
+        <!-- BOX DISKON LOYALITAS PEMBELIAN KE-5 (MUNCUL OTOMATIS DI MENU KASBON) -->
+        <div id="box-diskon-loyalitas" class="bg-slate-900 border border-amber-500/30 p-4 rounded-2xl space-y-3 hidden">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-black text-amber-400 flex items-center gap-2">
-                    <i class="fab fa-tiktok"></i> Diskon Admin TikTok (@pgmexpress2026)
+                    <i class="fas fa-gift"></i> Diskon Loyalitas Pembelian ke-5
                 </span>
-                <button type="button" onclick="bukaLinkTikTok()" class="px-2.5 py-1 rounded-lg bg-black text-white border border-slate-700 text-[10px] font-bold flex items-center gap-1 hover:bg-slate-800">
-                    <i class="fab fa-tiktok"></i> Follow TikTok
-                </button>
+                <span id="badge-progress-transaksi" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 text-[10px] font-bold">
+                    Progres: <span id="jumlah-transaksi-user">0</span> / 5 Transaksi
+                </span>
             </div>
-            <p class="text-[11px] text-slate-400">Follow akun TikTok kami <b>@pgmexpress2026</b>, lalu masukkan kode token diskon dari Admin untuk potongan biaya admin kasbon sebesar <b>Rp 5.000</b>.</p>
+            <p class="text-[11px] text-slate-400">Setiap <b>5 kali transaksi</b>, pelanggan berhak mendapatkan potongan biaya admin kasbon sebesar <b>Rp 5.000</b>. Masukkan kode token diskon jika sudah mendapatkannya, atau klaim otomatis bila sudah mencapai kelipatan 5 transaksi.</p>
             <div class="flex gap-2">
                 <input type="text" id="input-token-diskon" placeholder="Masukkan Kode Token (misal: PGM-XXXX)" class="uppercase flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 font-mono">
                 <button type="button" onclick="klaimTokenDiskon()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl transition">
-                    Gunakan Token
+                    Gunakan Diskon
                 </button>
             </div>
             <span id="status-token-info" class="hidden"></span>
@@ -247,7 +247,6 @@
         const adminAccRef = database.ref('admin_ktp_acc');
 
         const ADMIN_WA_NUMBER = "6283157787231";
-        const TIKTOK_URL = "https://www.tiktok.com/@pgmexpress2026?is_from_webapp=1&sender_device=pc";
 
         let jalurAktif = "BELI";
         let BIAYA_ADMIN = 3500;
@@ -257,6 +256,40 @@
         let currentUploadedKey = null;
         let listKasbonGlobal = [];
         let currentUser = null;
+        let jumlahTransaksiUser = 0;
+
+        // HITUNG JUMLAH TRANSAKSI VALID MILIK USER UNTUK DISKON PEMBELIAN KE-5
+        function perbaruiProgressLoyalitas() {
+            const elJumlah = document.getElementById('jumlah-transaksi-user');
+            if (!currentUser) {
+                jumlahTransaksiUser = 0;
+                if (elJumlah) elJumlah.innerText = "0";
+                return;
+            }
+
+            const transaksiUser = listKasbonGlobal.filter(item => {
+                const samaUser = (item.user_uid && item.user_uid === currentUser.uid) ||
+                                 (item.user_email && item.user_email === currentUser.email);
+                const nominalValid = Number(item.nominal || 0) >= 20000;
+                return samaUser && nominalValid;
+            });
+
+            jumlahTransaksiUser = transaksiUser.length;
+            if (elJumlah) {
+                elJumlah.innerText = String(jumlahTransaksiUser);
+            }
+        }
+
+        kasbonRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            listKasbonGlobal = [];
+            if (data) {
+                Object.keys(data).forEach(key => {
+                    listKasbonGlobal.unshift({ keyId: key, ...data[key] });
+                });
+            }
+            perbaruiProgressLoyalitas();
+        });
 
         // FUNGSI HITUNG BIAYA ADMIN DINAMIS BERDASARKAN NOMINAL
         function getBiayaAdminAktif(nominal) {
@@ -273,7 +306,7 @@
             } else if (nominal >= 250000) {
                 adminDasar = 20000;
             }
-            // Potongan token diskon TikTok Rp 5.000 jika aktif
+            // Potongan diskon loyalitas / token Rp 5.000 jika aktif
             return isDiscountApplied ? Math.max(0, adminDasar - 5000) : adminDasar;
         }
 
@@ -347,11 +380,13 @@
                 document.getElementById('user-display-email').innerText = user.email || '-';
                 document.getElementById('input-nama').value = user.displayName || '';
                 document.getElementById('bound-email-display').innerText = user.email || 'Tanpa Email';
+                perbaruiProgressLoyalitas();
             } else {
                 currentUser = null;
                 overlay.classList.remove('hidden');
                 profileBadge.classList.add('hidden');
                 document.getElementById('bound-email-display').innerText = 'Harap Login';
+                perbaruiProgressLoyalitas();
             }
         });
 
@@ -399,18 +434,23 @@
             }
         });
 
-        function bukaLinkTikTok() {
-            window.open(TIKTOK_URL, '_blank');
-        }
-
-        // FUNGSI KLAIM TOKEN DISKON TIKTOK
+        // FUNGSI KLAIM DISKON PEMBELIAN KE-5 / TOKEN
         async function klaimTokenDiskon() {
             const tokenInput = document.getElementById('input-token-diskon').value.trim().toUpperCase();
             const infoStatus = document.getElementById('status-token-info');
             const namaPembeli = document.getElementById('input-nama').value || 'Pelanggan';
 
             if (!tokenInput) {
-                return alert("Harap masukkan kode token diskon terlebih dahulu!");
+                if (jumlahTransaksiUser > 0 && jumlahTransaksiUser % 5 === 0) {
+                    isDiscountApplied = true;
+                    appliedTokenCode = "LOYALITAS-5X";
+                    infoStatus.classList.remove('hidden');
+                    infoStatus.innerText = "🎉 DISKON PEMBELIAN KE-5 AKTIF! Biaya Admin Kasbon terpotong Rp 5.000";
+                    infoStatus.className = "text-xs font-bold text-emerald-400 mt-1 block";
+                    hitungTotalAdmin();
+                    return;
+                }
+                return alert("Masukkan kode token diskon, atau selesaikan kelipatan 5 transaksi untuk diskon loyalitas!");
             }
 
             try {
@@ -440,7 +480,7 @@
                         usedAt: new Date().toISOString()
                     });
 
-                    infoStatus.innerText = "🎉 TOKEN DISKON AKTIF! Biaya Admin Kasbon terpotong Rp 5.000";
+                    infoStatus.innerText = "🎉 DISKON PEMBELIAN KE-5 AKTIF! Biaya Admin Kasbon terpotong Rp 5.000";
                     infoStatus.className = "text-xs font-bold text-emerald-400 mt-1 block";
                     
                     document.getElementById('input-token-diskon').disabled = true;
@@ -462,10 +502,10 @@
             const boxQrisDirect = document.getElementById('box-qris-pembayaran-langsung');
             const boxPeraturanKasbon = document.getElementById('box-peraturan-kasbon');
             const boxSyarat = document.getElementById('box-syarat-kasbon');
-            const boxDiskonTiktok = document.getElementById('box-diskon-tiktok');
+            const boxDiskonLoyalitas = document.getElementById('box-diskon-loyalitas');
 
             if (jenis === 'BELI') {
-                boxDiskonTiktok.classList.add('hidden');
+                boxDiskonLoyalitas.classList.add('hidden');
                 labelBeli.className = "flex items-center justify-center gap-2 p-3.5 rounded-xl border-2 border-sky-500 bg-sky-500/10 cursor-pointer transition-all";
                 labelKasbon.className = "flex items-center justify-center gap-2 p-3.5 rounded-xl border-2 border-slate-700 bg-slate-800/50 cursor-pointer transition-all";
                 
@@ -486,7 +526,8 @@
                 boxQrisDirect.classList.add('hidden');
                 boxPeraturanKasbon.classList.remove('hidden');
                 boxSyarat.classList.remove('hidden');
-                boxDiskonTiktok.classList.remove('hidden');
+                boxDiskonLoyalitas.classList.remove('hidden');
+                perbaruiProgressLoyalitas();
                 
                 updateKasbonFormAccess();
             }
@@ -595,7 +636,7 @@
             if (jalurAktif === 'BELI') {
                 labelTotal.innerText = `Total Biaya + Admin (Rp ${BIAYA_ADMIN.toLocaleString('id-ID')}):`;
             } else {
-                const teksDiskon = isDiscountApplied ? " [Diskon Token]" : "";
+                const teksDiskon = isDiscountApplied ? " [Diskon Loyalitas]" : "";
                 labelTotal.innerText = `Total Biaya + Admin Kasbon${teksDiskon} (Rp ${BIAYA_ADMIN.toLocaleString('id-ID')}):`;
             }
 
@@ -693,6 +734,8 @@
 
                 adminAccRef.set(false);
                 currentUploadedKey = null;
+                isDiscountApplied = false;
+                appliedTokenCode = "";
                 document.getElementById('form-kasbon').reset();
                 if (currentUser) document.getElementById('input-nama').value = currentUser.displayName || '';
                 document.getElementById('input-total').value = "Rp 0";
