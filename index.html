@@ -91,7 +91,7 @@
             </ul>
         </div>
 
-        <!-- BOX MEMBER & POIN (MENGGANTIKAN TOKEN DISKON) -->
+        <!-- BOX MEMBER & POIN -->
         <div id="box-member-pgm" class="bg-slate-900 border border-amber-500/30 p-4 rounded-2xl space-y-3">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-black text-amber-400 flex items-center gap-2">
@@ -105,7 +105,7 @@
             <!-- TAMPILAN BELUM MEMBER -->
             <div id="panel-daftar-member" class="space-y-3">
                 <p class="text-[11px] text-slate-400 leading-relaxed">
-                    Daftar member cukup bayar <b>Rp 2.000</b> (sekali bayar) via QRIS di bawah. Keuntungan member: setiap 1x beli dapat <b>20 poin</b>. Terkumpul <b>100 poin</b> bisa ditukar potongan biaya admin <b>Rp 5.000</b> (maks. 100 poin / 1x pakai per hari, dan baru bisa dipakai lagi setelah kasbon sebelumnya lunas).
+                    Daftar member cukup bayar <b>Rp 2.000</b> via QRIS di bawah. Keuntungan member: setiap 1x beli dapat <b>20 poin</b> (bisa juga dapat poin/bonus saat scan barcode member di admin). Terkumpul <b>100 poin</b> bisa ditukar potongan biaya admin <b>Rp 5.000</b> (maks. 100 poin / 1x pakai per hari, dan baru bisa dipakai lagi setelah kasbon sebelumnya lunas).
                 </p>
 
                 <div class="bg-white p-3 rounded-2xl max-w-[230px] mx-auto text-center shadow-lg">
@@ -114,6 +114,16 @@
                 </div>
 
                 <div class="space-y-2">
+                    <input type="text" id="input-nama-member" placeholder="Nama Lengkap" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                    <input type="text" id="input-alamat-member" placeholder="Alamat Lengkap (Desa/Kecamatan/Kota)" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" id="input-umur-member" min="1" max="120" placeholder="Umur (contoh: 17)" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                        <select id="input-kelamin-member" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                            <option value="">Pilih Jenis Kelamin</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
                     <input type="text" id="input-wa-member" placeholder="Nomor WhatsApp Aktif (contoh: 0831xxxx)" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
                     <div>
                         <label class="block text-[11px] text-slate-400 mb-1">Upload Bukti Bayar QRIS Rp 2.000:</label>
@@ -125,6 +135,9 @@
                     <div id="info-pending-member" class="hidden text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-xl text-center">
                         <i class="fas fa-clock mr-1"></i> Permintaan member sedang menunggu dicek & disetujui Admin.
                     </div>
+                    <div id="info-blokir-member" class="hidden text-[11px] font-bold text-rose-300 bg-rose-500/15 border border-rose-500/40 p-2.5 rounded-xl text-center">
+                        <i class="fas fa-ban mr-1"></i> Akun member kamu sedang DIBLOKIR oleh Admin. Hubungi Admin untuk info lebih lanjut.
+                    </div>
                 </div>
             </div>
 
@@ -134,11 +147,26 @@
                     <div>
                         <div class="text-[10px] text-slate-400">Saldo Poin Member Kamu</div>
                         <div class="text-lg font-black text-amber-400 font-mono"><span id="saldo-poin-member">0</span> Poin</div>
+                        <div id="biodata-member-ringkas" class="text-[10px] text-slate-400 mt-0.5"></div>
                     </div>
                     <div class="text-right text-[10px] text-slate-400">
                         <div>+20 poin / transaksi</div>
                         <div>100 poin = Diskon Rp 5.000</div>
                     </div>
+                </div>
+
+                <!-- KARTU & GAMBAR SCAN MEMBER YANG BISA DIUNDUH PEMBELI -->
+                <div class="bg-slate-950 border border-amber-500/30 rounded-2xl p-4 space-y-3 text-center">
+                    <div class="text-[11px] font-black text-amber-400 uppercase tracking-wide">
+                        <i class="fas fa-id-badge mr-1"></i> Gambar Scan Kartu Member Kamu
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl max-w-[190px] mx-auto shadow-lg">
+                        <div id="qr-member-container" class="flex justify-center"></div>
+                    </div>
+                    <div id="kode-scan-member-teks" class="text-[10px] font-mono text-slate-400 break-all"></div>
+                    <button type="button" onclick="unduhGambarScanMember()" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fas fa-download"></i> Unduh Gambar Scan Member (Cetak / Simpan)
+                    </button>
                 </div>
 
                 <button type="button" id="btn-pakai-poin" onclick="gunakanPoinDiskon()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition cursor-pointer">
@@ -281,6 +309,8 @@
         let currentUser = null;
         let memberData = null;
         let qrInstance = null;
+        let qrMemberInstance = null;
+        let lastRenderedMemberQrUid = null;
 
         function getTodayStr() {
             const d = new Date();
@@ -310,12 +340,56 @@
             renderStatusMember();
         });
 
+        function renderQrMember(uid) {
+            const container = document.getElementById('qr-member-container');
+            const teksKode = document.getElementById('kode-scan-member-teks');
+            if (!container || !uid) return;
+
+            const payloadScan = `PGM-MEMBER:${uid}`;
+            if (teksKode) teksKode.innerText = payloadScan;
+
+            if (lastRenderedMemberQrUid === uid && container.innerHTML.trim() !== "") return;
+            lastRenderedMemberQrUid = uid;
+            container.innerHTML = "";
+
+            qrMemberInstance = new QRCode(container, {
+                text: payloadScan,
+                width: 156,
+                height: 156,
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        function unduhGambarScanMember() {
+            const container = document.getElementById('qr-member-container');
+            const canvas = container.querySelector('canvas');
+            const img = container.querySelector('img');
+
+            let dataUrl = "";
+            if (canvas) {
+                dataUrl = canvas.toDataURL("image/png");
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            } else {
+                return alert("Gambar scan member belum tersedia.");
+            }
+
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = `Scan-Member-PGM-${(memberData && memberData.nama ? memberData.nama.replace(/\s+/g, '-') : 'Akun')}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
         function renderStatusMember() {
             const badge = document.getElementById('badge-status-member');
             const panelDaftar = document.getElementById('panel-daftar-member');
             const panelAktif = document.getElementById('panel-aktif-member');
             const infoPending = document.getElementById('info-pending-member');
+            const infoBlokir = document.getElementById('info-blokir-member');
             const saldoEl = document.getElementById('saldo-poin-member');
+            const biodataEl = document.getElementById('biodata-member-ringkas');
             const btnPakai = document.getElementById('btn-pakai-poin');
             const btnDaftar = document.getElementById('btn-daftar-member');
 
@@ -325,7 +399,23 @@
                 panelDaftar.classList.remove('hidden');
                 panelAktif.classList.add('hidden');
                 infoPending.classList.add('hidden');
+                infoBlokir.classList.add('hidden');
                 return;
+            }
+
+            if (memberData && memberData.isBlocked === true) {
+                isPointDiscountApplied = false;
+                badge.innerText = "DIBLOKIR";
+                badge.className = "px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/40 text-[10px] font-black";
+                panelDaftar.classList.remove('hidden');
+                panelAktif.classList.add('hidden');
+                infoPending.classList.add('hidden');
+                infoBlokir.classList.remove('hidden');
+                btnDaftar.disabled = true;
+                btnDaftar.className = "w-full py-2.5 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs cursor-not-allowed";
+                return;
+            } else {
+                infoBlokir.classList.add('hidden');
             }
 
             if (memberData && memberData.isMember === true) {
@@ -334,6 +424,17 @@
                 panelDaftar.classList.add('hidden');
                 panelAktif.classList.remove('hidden');
                 saldoEl.innerText = Number(memberData.points || 0);
+
+                if (biodataEl) {
+                    const bagian = [];
+                    if (memberData.nama) bagian.push(memberData.nama);
+                    if (memberData.umur) bagian.push(`${memberData.umur} th`);
+                    if (memberData.kelamin) bagian.push(memberData.kelamin);
+                    if (memberData.alamat) bagian.push(memberData.alamat);
+                    biodataEl.innerText = bagian.join(" • ");
+                }
+
+                renderQrMember(currentUser.uid);
 
                 if (isPointDiscountApplied) {
                     btnPakai.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Diskon 100 Poin (-Rp 5.000) Aktif`;
@@ -371,11 +472,20 @@
 
         async function ajukanDaftarMember() {
             if (!currentUser) return alert("Silakan login dengan Google terlebih dahulu!");
+            if (memberData && memberData.isBlocked === true) return alert("Akun member kamu sedang diblokir oleh Admin.");
 
+            const namaMember = document.getElementById('input-nama-member').value.trim();
+            const alamatMember = document.getElementById('input-alamat-member').value.trim();
+            const umurMember = document.getElementById('input-umur-member').value.trim();
+            const kelaminMember = document.getElementById('input-kelamin-member').value.trim();
             const noWa = document.getElementById('input-wa-member').value.trim();
             const fileInput = document.getElementById('input-bukti-member');
             const file = fileInput.files[0];
 
+            if (!namaMember) return alert("Harap masukkan Nama Lengkap!");
+            if (!alamatMember) return alert("Harap masukkan Alamat Lengkap!");
+            if (!umurMember || Number(umurMember) <= 0) return alert("Harap masukkan Umur yang valid!");
+            if (!kelaminMember) return alert("Harap pilih Jenis Kelamin!");
             if (!noWa) return alert("Harap masukkan Nomor WhatsApp aktif!");
             if (!file) return alert("Harap upload bukti pembayaran QRIS Rp 2.000!");
 
@@ -389,7 +499,10 @@
 
                 await memberRequestsRef.child(currentUser.uid).set({
                     uid: currentUser.uid,
-                    nama: currentUser.displayName || 'Pelanggan',
+                    nama: namaMember,
+                    alamat: alamatMember,
+                    umur: Number(umurMember),
+                    kelamin: kelaminMember,
                     email: currentUser.email || '-',
                     whatsapp: noWa,
                     biaya: BIAYA_DAFTAR_MEMBER,
@@ -400,14 +513,18 @@
 
                 await membersRef.child(currentUser.uid).update({
                     uid: currentUser.uid,
-                    nama: currentUser.displayName || 'Pelanggan',
+                    nama: namaMember,
+                    alamat: alamatMember,
+                    umur: Number(umurMember),
+                    kelamin: kelaminMember,
                     email: currentUser.email || '-',
                     whatsapp: noWa,
                     isMember: false,
+                    isBlocked: false,
                     requestStatus: 'PENDING'
                 });
 
-                alert("Permintaan daftar member terkirim! Admin akan mengecek pembayaran Rp 2.000 terlebih dahulu sebelum menyetujui.");
+                alert("Permintaan daftar member terkirim! Admin akan mengecek data & pembayaran Rp 2.000 terlebih dahulu sebelum menyetujui.");
                 fileInput.value = '';
             } catch (err) {
                 alert("Gagal mengajukan member: " + err.message);
@@ -420,8 +537,8 @@
             const info = document.getElementById('status-poin-info');
             info.classList.remove('hidden');
 
-            if (!currentUser || !memberData || memberData.isMember !== true) {
-                info.innerText = "Hanya member aktif yang bisa menggunakan poin.";
+            if (!currentUser || !memberData || memberData.isMember !== true || memberData.isBlocked === true) {
+                info.innerText = "Hanya member aktif (dan tidak diblokir) yang bisa menggunakan poin.";
                 info.className = "text-[11px] font-bold text-rose-400 mt-1 block";
                 return;
             }
@@ -541,11 +658,16 @@
                 document.getElementById('user-display-name').innerText = user.displayName || 'Pelanggan';
                 document.getElementById('user-display-email').innerText = user.email || '-';
                 document.getElementById('input-nama').value = user.displayName || '';
+                const inputNamaMember = document.getElementById('input-nama-member');
+                if (inputNamaMember && !inputNamaMember.value) {
+                    inputNamaMember.value = user.displayName || '';
+                }
                 document.getElementById('bound-email-display').innerText = user.email || 'Tanpa Email';
                 listenMemberUser(user.uid);
             } else {
                 currentUser = null;
                 memberData = null;
+                lastRenderedMemberQrUid = null;
                 isPointDiscountApplied = false;
                 overlay.classList.remove('hidden');
                 profileBadge.classList.add('hidden');
@@ -802,8 +924,7 @@
                     await newPostRef.set(payload);
                 }
 
-                // Update poin member jika user adalah member aktif
-                if (memberData && memberData.isMember === true) {
+                if (memberData && memberData.isMember === true && memberData.isBlocked !== true) {
                     let poinBaru = Number(memberData.points || 0) + POIN_PER_TRANSAKSI;
                     const updateMember = { points: poinBaru };
                     if (isPointDiscountApplied) {
