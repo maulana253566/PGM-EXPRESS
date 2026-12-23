@@ -207,31 +207,6 @@
             </div>
         </div>
 
-        <!-- TABEL RIWAYAT TRANSAKSI -->
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-3">
-            <h3 class="text-xs font-bold text-slate-300">Riwayat Kasbon Masuk</h3>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-slate-300">
-                    <thead class="bg-slate-800 text-slate-400 uppercase text-[9px] font-bold">
-                        <tr>
-                            <th class="p-2.5">Tanggal</th>
-                            <th class="p-2.5">Jatuh Tempo</th>
-                            <th class="p-2.5">Nama</th>
-                            <th class="p-2.5">No. WA</th>
-                            <th class="p-2.5">DANA</th>
-                            <th class="p-2.5">Total</th>
-                            <th class="p-2.5">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabel-body-kasbon" class="divide-y divide-slate-800">
-                        <tr>
-                            <td colspan="7" class="text-center py-6 text-slate-500 italic text-[11px]">Memuat data...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
     </main>
 
     <script>
@@ -298,31 +273,7 @@
                 });
             }
             perbaruiProgressLoyalitas();
-            renderTabelKasbon();
         });
-
-        function renderTabelKasbon() {
-            const tbody = document.getElementById('tabel-body-kasbon');
-            if (!tbody) return;
-
-            const daftarKasbon = listKasbonGlobal.filter(item => item.jenis === 'KASBON' && Number(item.nominal || 0) > 0);
-            if (!daftarKasbon.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-500 italic text-[11px]">Belum ada data kasbon.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = daftarKasbon.slice(0, 15).map(item => `
-                <tr>
-                    <td class="p-2.5 text-[11px] whitespace-nowrap">${item.tanggal || '-'}</td>
-                    <td class="p-2.5 text-[11px] text-amber-300 whitespace-nowrap">${item.jatuhTempoStr || '-'}</td>
-                    <td class="p-2.5 text-[11px] font-semibold text-white">${item.nama || '-'}</td>
-                    <td class="p-2.5 text-[11px] font-mono">${item.noHp || '-'}</td>
-                    <td class="p-2.5 text-[11px] font-mono">${item.dana || '-'}</td>
-                    <td class="p-2.5 text-[11px] font-mono text-emerald-400">Rp ${Number(item.total || 0).toLocaleString('id-ID')}</td>
-                    <td class="p-2.5 text-[10px] font-bold text-amber-400">${item.status || '-'}</td>
-                </tr>
-            `).join('');
-        }
 
         function getBiayaAdminAktif(nominal) {
             let adminDasar = 10000;
@@ -620,7 +571,6 @@
 
             container.innerHTML = "";
 
-            // Isi data yang akan terbaca saat QR di-scan
             const dataBarcode = [
                 "PGM EXPRESS KASBON",
                 `ID: ${payload.id}`,
