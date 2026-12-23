@@ -105,7 +105,7 @@
             <!-- TAMPILAN BELUM MEMBER -->
             <div id="panel-daftar-member" class="space-y-3">
                 <p class="text-[11px] text-slate-400 leading-relaxed">
-                    Daftar member cukup bayar <b>Rp 2.000</b> via QRIS di bawah. Keuntungan member: setiap 1x beli dapat <b>20 poin</b>, <b>auto-ACC identitas tanpa upload KTP</b>, dan terkumpul <b>100 poin</b> bisa ditukar potongan biaya admin <b>Rp 5.000</b> (maks. 100 poin / 1x pakai per hari, dan baru bisa dipakai lagi setelah kasbon sebelumnya lunas).
+                    Daftar member cukup bayar <b>Rp 2.000</b> via QRIS di bawah serta upload foto identitas (KTP/SIM/Kartu Pelajar). Keuntungan member: setiap 1x beli dapat <b>20 poin</b>, <b>auto-ACC identitas tanpa upload KTP saat kasbon</b>, dan terkumpul <b>100 poin</b> bisa ditukar potongan biaya admin <b>Rp 5.000</b> (maks. 100 poin / 1x pakai per hari, dan baru bisa dipakai lagi setelah kasbon sebelumnya lunas).
                 </p>
 
                 <div class="bg-white p-3 rounded-2xl max-w-[230px] mx-auto text-center shadow-lg">
@@ -126,8 +126,12 @@
                     </div>
                     <input type="text" id="input-wa-member" placeholder="Nomor WhatsApp Aktif (contoh: 0831xxxx)" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
                     <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Upload Foto Identitas (KTP / SIM / Kartu Pelajar):</label>
+                        <input type="file" id="input-identitas-member" accept="image/*" required class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400">
+                    </div>
+                    <div>
                         <label class="block text-[11px] text-slate-400 mb-1">Upload Bukti Bayar QRIS Rp 2.000:</label>
-                        <input type="file" id="input-bukti-member" accept="image/*" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400">
+                        <input type="file" id="input-bukti-member" accept="image/*" required class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400">
                     </div>
                     <button type="button" id="btn-daftar-member" onclick="ajukanDaftarMember()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition cursor-pointer">
                         <i class="fas fa-paper-plane mr-1"></i> Kirim Permintaan Daftar Member (Rp 2.000)
@@ -463,6 +467,8 @@
             const umurMember = document.getElementById('input-umur-member').value.trim();
             const kelaminMember = document.getElementById('input-kelamin-member').value.trim();
             const noWa = document.getElementById('input-wa-member').value.trim();
+            const identitasInput = document.getElementById('input-identitas-member');
+            const identitasFile = identitasInput.files[0];
             const fileInput = document.getElementById('input-bukti-member');
             const file = fileInput.files[0];
 
@@ -471,6 +477,7 @@
             if (!umurMember || Number(umurMember) <= 0) return alert("Harap masukkan Umur yang valid!");
             if (!kelaminMember) return alert("Harap pilih Jenis Kelamin!");
             if (!noWa) return alert("Harap masukkan Nomor WhatsApp aktif!");
+            if (!identitasFile) return alert("Harap upload foto identitas (KTP / SIM / Kartu Pelajar)!");
             if (!file) return alert("Harap upload bukti pembayaran QRIS Rp 2.000!");
 
             const btn = document.getElementById('btn-daftar-member');
@@ -478,6 +485,7 @@
             btn.innerText = "Mengirim Permintaan...";
 
             try {
+                const identitasBase64 = await convertFileToBase64(identitasFile);
                 const buktiBase64 = await convertFileToBase64(file);
                 const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -490,6 +498,7 @@
                     email: currentUser.email || '-',
                     whatsapp: noWa,
                     biaya: BIAYA_DAFTAR_MEMBER,
+                    identitasBase64: identitasBase64,
                     buktiBase64: buktiBase64,
                     status: 'PENDING',
                     tanggal: nowStr
@@ -503,12 +512,14 @@
                     kelamin: kelaminMember,
                     email: currentUser.email || '-',
                     whatsapp: noWa,
+                    identitasBase64: identitasBase64,
                     isMember: false,
                     isBlocked: false,
                     requestStatus: 'PENDING'
                 });
 
-                alert("Permintaan daftar member terkirim! Admin akan mengecek data & pembayaran Rp 2.000 terlebih dahulu sebelum menyetujui.");
+                alert("Permintaan daftar member beserta foto identitas terkirim! Admin akan mengecek data, identitas, & pembayaran Rp 2.000 terlebih dahulu sebelum menyetujui.");
+                identitasInput.value = '';
                 fileInput.value = '';
             } catch (err) {
                 alert("Gagal mengajukan member: " + err.message);
