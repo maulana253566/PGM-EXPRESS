@@ -178,23 +178,21 @@
             </button>
         </form>
 
-        <!-- KARTU GAMBAR QR CODE KASBON (MUNCUL SETELAH SUBMIT) -->
+        <!-- GAMBAR QR CODE KASBON (MUNCUL SETELAH SUBMIT) -->
         <div id="box-qr-kasbon" class="bg-slate-900 border border-amber-500/40 p-5 rounded-2xl space-y-4 hidden">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-black text-amber-400 flex items-center gap-2">
-                    <i class="fas fa-qrcode"></i> Gambar QR Code Struk Kasbon
+                    <i class="fas fa-qrcode"></i> Gambar QR Code Kasbon
                 </span>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">SIAP DIKIRIM KE WA</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">SIAP DIKIRIM KE ADMIN</span>
             </div>
 
-            <div id="qr-kartu-gambar" class="bg-white text-slate-950 p-4 rounded-2xl max-w-xs mx-auto text-center space-y-3 shadow-xl">
-                <div class="text-[11px] font-black uppercase tracking-wider text-slate-700">PGM EXPRESS • STRUK KASBON</div>
-                <div id="qr-canvas-container" class="flex justify-center py-1"></div>
-                <div id="qr-ringkasan-teks" class="text-[11px] text-left bg-slate-100 p-2.5 rounded-xl space-y-1 font-medium"></div>
+            <div class="bg-white p-5 rounded-2xl max-w-xs mx-auto text-center shadow-xl">
+                <div id="qr-canvas-container" class="flex justify-center"></div>
             </div>
 
             <p class="text-[11px] text-slate-400 text-center">
-                Unduh gambar QR di bawah lalu lampirkan di chat WhatsApp. Saat di-scan, isinya memuat <b>waktu beli, jatuh tempo (H+3), nominal, dan biaya admin</b>.
+                Unduh gambar QR lalu kirimkan gambarnya saja ke WA Admin. Saat di-scan, isinya memuat <b>waktu beli, jatuh tempo (H+3), nominal, dan biaya admin</b>.
             </p>
 
             <div class="grid grid-cols-2 gap-2.5">
@@ -202,7 +200,7 @@
                     <i class="fas fa-download"></i> Unduh Gambar QR
                 </button>
                 <a id="link-kirim-wa" href="#" target="_blank" class="py-3 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition">
-                    <i class="fab fa-whatsapp"></i> Buka Chat WA
+                    <i class="fab fa-whatsapp"></i> WA Admin
                 </a>
             </div>
         </div>
@@ -557,16 +555,9 @@
             document.getElementById('input-total').value = `Rp ${total.toLocaleString('id-ID')}`;
         }
 
-        function formatNomorWa(nomor) {
-            const bersih = String(nomor || '').replace(/[^0-9]/g, '');
-            if (bersih.startsWith('0')) return '62' + bersih.slice(1);
-            return bersih || ADMIN_WA_NUMBER;
-        }
-
         function tampilkanQrKasbon(payload) {
             const boxQr = document.getElementById('box-qr-kasbon');
             const container = document.getElementById('qr-canvas-container');
-            const ringkasan = document.getElementById('qr-ringkasan-teks');
             const linkWa = document.getElementById('link-kirim-wa');
 
             container.innerHTML = "";
@@ -585,34 +576,12 @@
 
             qrInstance = new QRCode(container, {
                 text: dataBarcode,
-                width: 176,
-                height: 176,
+                width: 192,
+                height: 192,
                 correctLevel: QRCode.CorrectLevel.M
             });
 
-            ringkasan.innerHTML = `
-                <div><b>Nama:</b> ${payload.nama}</div>
-                <div><b>Waktu Beli:</b> ${payload.tanggal}</div>
-                <div><b>Jatuh Tempo (H+3):</b> ${payload.jatuhTempoStr}</div>
-                <div><b>Nominal:</b> Rp ${payload.nominal.toLocaleString('id-ID')}</div>
-                <div><b>Biaya Admin:</b> Rp ${payload.biayaAdmin.toLocaleString('id-ID')}</div>
-                <div><b>Total:</b> Rp ${payload.total.toLocaleString('id-ID')}</div>
-            `;
-
-            const msg =
-                `*STRUK KASBON PGM EXPRESS*\n\n` +
-                `• *Nama*: ${payload.nama}\n` +
-                `• *No. WA*: ${payload.noHp}\n` +
-                `• *No. DANA*: ${payload.dana}\n` +
-                `• *Waktu Beli*: ${payload.tanggal}\n` +
-                `• *Jatuh Tempo (H+3)*: ${payload.jatuhTempoStr}\n` +
-                `• *Nominal*: Rp ${payload.nominal.toLocaleString('id-ID')}\n` +
-                `• *Biaya Admin*: Rp ${payload.biayaAdmin.toLocaleString('id-ID')}\n` +
-                `• *Total*: Rp ${payload.total.toLocaleString('id-ID')}\n\n` +
-                `_(Gambar QR Code sudah dibuat di halaman web — silakan unduh & lampirkan gambarnya di chat ini)_`;
-
-            const waTujuan = formatNomorWa(payload.noHp || ADMIN_WA_NUMBER);
-            linkWa.href = `https://wa.me/${waTujuan}?text=${encodeURIComponent(msg)}`;
+            linkWa.href = `https://wa.me/${ADMIN_WA_NUMBER}`;
 
             boxQr.classList.remove('hidden');
             boxQr.scrollIntoView({ behavior: 'smooth', block: 'center' });
